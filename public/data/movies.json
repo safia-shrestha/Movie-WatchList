@@ -1,0 +1,12 @@
+[
+  {
+    "id": "m-001",
+    "title": "Inception",
+    "genre": "Sci-Fi",
+    "releaseYear": 2010,
+    "rating": 8.8,
+    "status": "Watched",
+    "posterUrl": "https://placehold.co/300x450?text=Inception",
+    "notes": "Mind-bending heist inside dreams."
+  }
+]
