@@ -7,6 +7,116 @@
     "rating": 8.8,
     "status": "Watched",
     "posterUrl": "https://placehold.co/300x450?text=Inception",
-    "notes": "Mind-bending heist inside dreams."
+    "notes": "Layered heist thriller; great score."
+  },
+  {
+    "id": "m-002",
+    "title": "Spirited Away",
+    "genre": "Animation",
+    "releaseYear": 2001,
+    "rating": 8.6,
+    "status": "Watched",
+    "posterUrl": "https://placehold.co/300x450?text=Spirited+Away",
+    "notes": "Classic comfort rewatch."
+  },
+  {
+    "id": "m-003",
+    "title": "Parasite",
+    "genre": "Thriller",
+    "releaseYear": 2019,
+    "rating": 8.5,
+    "status": "Watched",
+    "posterUrl": "https://placehold.co/300x450?text=Parasite",
+    "notes": "Sharp pacing and cinematography."
+  },
+  {
+    "id": "m-004",
+    "title": "Dune: Part Two",
+    "genre": "Sci-Fi",
+    "releaseYear": 2024,
+    "rating": 8.5,
+    "status": "To Watch",
+    "posterUrl": "https://placehold.co/300x450?text=Dune+Part+Two",
+    "notes": "Queue up for a big-screen night."
+  },
+  {
+    "id": "m-005",
+    "title": "Past Lives",
+    "genre": "Drama",
+    "releaseYear": 2023,
+    "rating": 7.8,
+    "status": "Watching",
+    "posterUrl": "https://placehold.co/300x450?text=Past+Lives",
+    "notes": "Halfway through; quiet and thoughtful."
+  },
+  {
+    "id": "m-006",
+    "title": "Spider-Man: Into the Spider-Verse",
+    "genre": "Animation",
+    "releaseYear": 2018,
+    "rating": 8.4,
+    "status": "Watched",
+    "posterUrl": "https://placehold.co/300x450?text=Spider-Verse",
+    "notes": "Comic-panel visuals hold up well."
+  },
+  {
+    "id": "m-007",
+    "title": "The Prestige",
+    "genre": "Mystery",
+    "releaseYear": 2006,
+    "rating": 8.5,
+    "status": "To Watch",
+    "posterUrl": "https://placehold.co/300x450?text=The+Prestige",
+    "notes": "Check twist details after first watch."
+  },
+  {
+    "id": "m-008",
+    "title": "Arrival",
+    "genre": "Sci-Fi",
+    "releaseYear": 2016,
+    "rating": 7.9,
+    "status": "To Watch",
+    "posterUrl": "https://placehold.co/300x450?text=Arrival",
+    "notes": "First-contact linguistics angle."
+  },
+  {
+    "id": "m-009",
+    "title": "Whiplash",
+    "genre": "Drama",
+    "releaseYear": 2014,
+    "rating": 8.5,
+    "status": "Watching",
+    "posterUrl": "https://placehold.co/300x450?text=Whiplash",
+    "notes": "Intense editing; finish act three."
+  },
+  {
+    "id": "m-010",
+    "title": "Knives Out",
+    "genre": "Mystery",
+    "releaseYear": 2019,
+    "rating": 7.9,
+    "status": "Watched",
+    "posterUrl": "https://placehold.co/300x450?text=Knives+Out",
+    "notes": "Fun ensemble whodunnit."
+  },
+  {
+    "id": "m-011",
+    "title": "Your Name",
+    "genre": "Animation",
+    "releaseYear": 2016,
+    "rating": 8.4,
+    "status": "To Watch",
+    "posterUrl": "https://placehold.co/300x450?text=Your+Name",
+    "notes": "Pairing with a weekend double feature."
+  },
+  {
+    "id": "m-012",
+    "title": "Mad Max: Fury Road",
+    "genre": "Action",
+    "releaseYear": 2015,
+    "rating": 8.1,
+    "status": "To Watch",
+    "posterUrl": "https://placehold.co/300x450?text=Fury+Road",
+    "notes": "Practical stunts reference."
   }
 ]
