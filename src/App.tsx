@@ -5,6 +5,7 @@ import { MovieDetailsPage } from './pages/MovieDetailsPage';
 import { WatchlistPage } from './pages/WatchlistPage';
 import { LoginPage } from './pages/LoginPage';
 import { NotFoundPage } from './pages/NotFoundPage';
+import { ProtectedRoute } from './components/ProtectedRoute';
 export function App() {
   return (
     <HashRouter>
@@ -12,7 +13,14 @@ export function App() {
         <Route path="/" element={<Layout />}>
           <Route index element={<HomePage />} />
           <Route path="movies/:id" element={<MovieDetailsPage />} />
-          <Route path="watchlist" element={<WatchlistPage />} />
+          <Route
+            path="watchlist"
+            element={
+              <ProtectedRoute>
+                <WatchlistPage />
+              </ProtectedRoute>
+            }
+          />
           <Route path="login" element={<LoginPage />} />
           <Route path="*" element={<NotFoundPage />} />
         </Route>
