@@ -1,0 +1,9 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="400" height="600" viewBox="0 0 400 600" role="img" aria-label="Movie poster placeholder">
+  <rect width="400" height="600" fill="#1e293b" />
+  <rect x="24" y="24" width="352" height="552" rx="14" fill="none" stroke="#334155" stroke-width="2" />
+  <circle cx="200" cy="255" r="54" fill="#334155" />
+  <polygon points="186,230 226,255 186,280" fill="#a5b4fc" />
+  <text x="200" y="355" text-anchor="middle" fill="#cbd5e1" font-family="system-ui, sans-serif" font-size="20" font-weight="600">
+    No Poster Available
+  </text>
+</svg>
