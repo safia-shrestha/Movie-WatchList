@@ -1,4 +1,4 @@
-import { useEffect, useState, type FormEvent } from 'react';
+import { useEffect, useMemo, useState, type FormEvent } from 'react';
 import type { Movie, MovieFormData, WatchStatus } from '../types/movie';
 
 interface MovieFormProps {
@@ -7,6 +7,8 @@ interface MovieFormProps {
   onSubmit: (data: MovieFormData) => Promise<void> | void;
   onCancel?: () => void;
 }
+
+type FormField = 'title' | 'genre' | 'releaseYear' | 'rating' | 'posterUrl';
 
 const DEFAULT_FORM: MovieFormData = {
   title: '',
@@ -18,6 +20,49 @@ const DEFAULT_FORM: MovieFormData = {
   notes: '',
 };
 
+function isValidPosterUrl(value: string): boolean {
+  const trimmed = value.trim();
+  if (!trimmed) {
+    return true;
+  }
+  return (
+    trimmed.startsWith('https://') ||
+    trimmed.startsWith('http://') ||
+    trimmed.startsWith('/')
+  );
+}
+
+function validateMovieForm(form: MovieFormData): Partial<Record<FormField, string>> {
+  const errors: Partial<Record<FormField, string>> = {};
+  const maxYear = new Date().getFullYear() + 5;
+
+  if (!form.title.trim()) {
+    errors.title = 'Title is required.';
+  } else if (form.title.trim().length > 120) {
+    errors.title = 'Title must be 120 characters or fewer.';
+  }
+
+  if (!form.genre.trim()) {
+    errors.genre = 'Genre is required.';
+  }
+
+  const year = Number(form.releaseYear);
+  if (!Number.isInteger(year) || year < 1888 || year > maxYear) {
+    errors.releaseYear = `Release year must be a whole number between 1888 and ${maxYear}.`;
+  }
+
+  const rating = Number(form.rating);
+  if (Number.isNaN(rating) || rating < 0 || rating > 10) {
+    errors.rating = 'Rating must be between 0 and 10.';
+  }
+
+  if (!isValidPosterUrl(form.posterUrl)) {
+    errors.posterUrl = 'Poster URL must start with https://, http://, or /.';
+  }
+
+  return errors;
+}
+
 export function MovieForm({
   initialMovie = null,
   isSubmitting = false,
@@ -25,7 +70,8 @@ export function MovieForm({
   onCancel,
 }: MovieFormProps) {
   const [form, setForm] = useState<MovieFormData>(DEFAULT_FORM);
-  const [error, setError] = useState<string | null>(null);
+  const [touched, setTouched] = useState<Partial<Record<FormField, boolean>>>({});
+  const [submitAttempted, setSubmitAttempted] = useState(false);
 
   useEffect(() => {
     if (initialMovie) {
@@ -41,40 +87,37 @@ export function MovieForm({
     } else {
       setForm(DEFAULT_FORM);
     }
-    setError(null);
+    setTouched({});
+    setSubmitAttempted(false);
   }, [initialMovie]);
+
+  const errors = useMemo(() => validateMovieForm(form), [form]);
+  const isFormValid = Object.keys(errors).length === 0;
+
+  function markTouched(field: FormField) {
+    setTouched((prev) => ({ ...prev, [field]: true }));
+  }
+
+  function showError(field: FormField): string | undefined {
+    if (!touched[field] && !submitAttempted) {
+      return undefined;
+    }
+    return errors[field];
+  }
 
   async function handleSubmit(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
+    setSubmitAttempted(true);
 
-    const title = form.title.trim();
-    const genre = form.genre.trim();
-    const year = Number(form.releaseYear);
-    const rating = Number(form.rating);
-
-    if (!title) {
-      setError('Title is required.');
-      return;
-    }
-    if (!genre) {
-      setError('Genre is required.');
-      return;
-    }
-    if (!Number.isInteger(year) || year < 1888 || year > new Date().getFullYear() + 5) {
-      setError('Enter a valid release year.');
-      return;
-    }
-    if (Number.isNaN(rating) || rating < 0 || rating > 10) {
-      setError('Rating must be between 0 and 10.');
+    if (!isFormValid) {
       return;
     }
 
-    setError(null);
     await onSubmit({
-      title,
-      genre,
-      releaseYear: year,
-      rating,
+      title: form.title.trim(),
+      genre: form.genre.trim(),
+      releaseYear: Number(form.releaseYear),
+      rating: Number(form.rating),
       status: form.status,
       posterUrl: form.posterUrl.trim(),
       notes: form.notes.trim(),
@@ -82,6 +125,8 @@ export function MovieForm({
 
     if (!initialMovie) {
       setForm(DEFAULT_FORM);
+      setTouched({});
+      setSubmitAttempted(false);
     }
   }
 
@@ -96,9 +141,17 @@ export function MovieForm({
             id="movie-title"
             type="text"
             value={form.title}
+            aria-invalid={Boolean(showError('title'))}
+            aria-describedby={showError('title') ? 'movie-title-error' : undefined}
             onChange={(e) => setForm((prev) => ({ ...prev, title: e.target.value }))}
+            onBlur={() => markTouched('title')}
             required
           />
+          {showError('title') && (
+            <span id="movie-title-error" role="alert" className="field-error">
+              {showError('title')}
+            </span>
+          )}
         </div>
 
         <div className="field-group">
@@ -107,9 +160,17 @@ export function MovieForm({
             id="movie-genre"
             type="text"
             value={form.genre}
+            aria-invalid={Boolean(showError('genre'))}
+            aria-describedby={showError('genre') ? 'movie-genre-error' : undefined}
             onChange={(e) => setForm((prev) => ({ ...prev, genre: e.target.value }))}
+            onBlur={() => markTouched('genre')}
             required
           />
+          {showError('genre') && (
+            <span id="movie-genre-error" role="alert" className="field-error">
+              {showError('genre')}
+            </span>
+          )}
         </div>
 
         <div className="field-group">
@@ -120,9 +181,19 @@ export function MovieForm({
             min={1888}
             max={new Date().getFullYear() + 5}
             value={form.releaseYear}
-            onChange={(e) => setForm((prev) => ({ ...prev, releaseYear: Number(e.target.value) }))}
+            aria-invalid={Boolean(showError('releaseYear'))}
+            aria-describedby={showError('releaseYear') ? 'movie-year-error' : undefined}
+            onChange={(e) =>
+              setForm((prev) => ({ ...prev, releaseYear: Number(e.target.value) }))
+            }
+            onBlur={() => markTouched('releaseYear')}
             required
           />
+          {showError('releaseYear') && (
+            <span id="movie-year-error" role="alert" className="field-error">
+              {showError('releaseYear')}
+            </span>
+          )}
         </div>
 
         <div className="field-group">
@@ -134,9 +205,17 @@ export function MovieForm({
             max={10}
             step={0.5}
             value={form.rating}
+            aria-invalid={Boolean(showError('rating'))}
+            aria-describedby={showError('rating') ? 'movie-rating-error' : undefined}
             onChange={(e) => setForm((prev) => ({ ...prev, rating: Number(e.target.value) }))}
+            onBlur={() => markTouched('rating')}
             required
           />
+          {showError('rating') && (
+            <span id="movie-rating-error" role="alert" className="field-error">
+              {showError('rating')}
+            </span>
+          )}
         </div>
 
         <div className="field-group">
@@ -161,8 +240,16 @@ export function MovieForm({
             type="url"
             placeholder="https://..."
             value={form.posterUrl}
+            aria-invalid={Boolean(showError('posterUrl'))}
+            aria-describedby={showError('posterUrl') ? 'movie-poster-error' : undefined}
             onChange={(e) => setForm((prev) => ({ ...prev, posterUrl: e.target.value }))}
+            onBlur={() => markTouched('posterUrl')}
           />
+          {showError('posterUrl') && (
+            <span id="movie-poster-error" role="alert" className="field-error">
+              {showError('posterUrl')}
+            </span>
+          )}
         </div>
       </div>
 
@@ -176,14 +263,8 @@ export function MovieForm({
         />
       </div>
 
-      {error && (
-        <p role="alert" className="form-error">
-          {error}
-        </p>
-      )}
-
       <div className="actions-row">
-        <button type="submit" disabled={isSubmitting}>
+        <button type="submit" disabled={isSubmitting || !isFormValid}>
           {isSubmitting ? 'Saving…' : initialMovie ? 'Save Changes' : 'Add Movie'}
         </button>
         {onCancel && (

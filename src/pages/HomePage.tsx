@@ -1,9 +1,12 @@
-import { useEffect, useMemo } from 'react';
+import { useEffect, useMemo, useState } from 'react';
 import { EmptyState } from '../components/EmptyState';
 import { ErrorAlert } from '../components/ErrorAlert';
 import { MovieCard } from '../components/MovieCard';
+import { Pagination } from '../components/Pagination';
 import { SearchFilterBar } from '../components/SearchFilterBar';
 import { useWatchlistStore } from '../store/useWatchlistStore';
+
+const PAGE_SIZE = 6;
 
 export function HomePage() {
   const movies = useWatchlistStore((state) => state.movies);
@@ -19,11 +22,17 @@ export function HomePage() {
   const setStatusFilter = useWatchlistStore((state) => state.setStatusFilter);
   const resetFilters = useWatchlistStore((state) => state.resetFilters);
 
+  const [currentPage, setCurrentPage] = useState(1);
+
   useEffect(() => {
     const controller = new AbortController();
     void loadMovies(false, controller.signal);
     return () => controller.abort();
   }, [loadMovies]);
+
+  useEffect(() => {
+    setCurrentPage(1);
+  }, [searchQuery, genreFilter, statusFilter]);
 
   const genres = useMemo(() => {
     return Array.from(new Set(movies.map((m) => m.genre))).sort();
@@ -32,12 +41,22 @@ export function HomePage() {
   const filteredMovies = useMemo(() => {
     const q = searchQuery.trim().toLowerCase();
     return movies.filter((movie) => {
-      const matchesSearch = !q || movie.title.toLowerCase().includes(q);
+      const matchesSearch =
+        !q ||
+        movie.title.toLowerCase().includes(q) ||
+        movie.genre.toLowerCase().includes(q);
       const matchesGenre = genreFilter === 'All' || movie.genre === genreFilter;
       const matchesStatus = statusFilter === 'All' || movie.status === statusFilter;
       return matchesSearch && matchesGenre && matchesStatus;
     });
   }, [movies, searchQuery, genreFilter, statusFilter]);
+
+  const totalPages = Math.max(1, Math.ceil(filteredMovies.length / PAGE_SIZE));
+  const safePage = Math.min(currentPage, totalPages);
+  const pagedMovies = useMemo(() => {
+    const start = (safePage - 1) * PAGE_SIZE;
+    return filteredMovies.slice(start, start + PAGE_SIZE);
+  }, [filteredMovies, safePage]);
 
   return (
     <section aria-labelledby="browse-heading">
@@ -51,7 +70,10 @@ export function HomePage() {
         onSearchChange={setSearchQuery}
         onGenreChange={setGenreFilter}
         onStatusChange={setStatusFilter}
-        onReset={resetFilters}
+        onReset={() => {
+          resetFilters();
+          setCurrentPage(1);
+        }}
       />
 
       {loadStatus === 'loading' && (
@@ -72,7 +94,14 @@ export function HomePage() {
           title="No matching movies"
           description="Try clearing your search or changing the filters."
           action={
-            <button type="button" className="btn-secondary" onClick={resetFilters}>
+            <button
+              type="button"
+              className="btn-secondary"
+              onClick={() => {
+                resetFilters();
+                setCurrentPage(1);
+              }}
+            >
               Reset Filters
             </button>
           }
@@ -80,11 +109,20 @@ export function HomePage() {
       )}
 
       {loadStatus === 'success' && filteredMovies.length > 0 && (
-        <div className="movie-grid">
-          {filteredMovies.map((movie) => (
-            <MovieCard key={movie.id} movie={movie} />
-          ))}
-        </div>
+        <>
+          <div className="movie-grid">
+            {pagedMovies.map((movie) => (
+              <MovieCard key={movie.id} movie={movie} />
+            ))}
+          </div>
+
+          <Pagination
+            currentPage={safePage}
+            totalPages={totalPages}
+            totalItems={filteredMovies.length}
+            onPageChange={setCurrentPage}
+          />
+        </>
       )}
     </section>
   );
