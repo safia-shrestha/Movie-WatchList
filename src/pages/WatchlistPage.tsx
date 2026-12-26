@@ -1,4 +1,5 @@
-import { useEffect, useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
+import { ConfirmDialog } from '../components/ConfirmDialog';
 import { EmptyState } from '../components/EmptyState';
 import { ErrorAlert } from '../components/ErrorAlert';
 import { MovieCard } from '../components/MovieCard';
@@ -14,10 +15,16 @@ export function WatchlistPage() {
   const loadMovies = useWatchlistStore((state) => state.loadMovies);
   const addMovie = useWatchlistStore((state) => state.addMovie);
   const updateMovie = useWatchlistStore((state) => state.updateMovie);
+  const deleteMovie = useWatchlistStore((state) => state.deleteMovie);
   const clearOperationNotice = useWatchlistStore((state) => state.clearOperationNotice);
 
   const [editingMovie, setEditingMovie] = useState<Movie | null>(null);
+  const [pendingDeleteMovie, setPendingDeleteMovie] = useState<Movie | null>(null);
   const [isSaving, setIsSaving] = useState(false);
+  const [isDeleting, setIsDeleting] = useState(false);
+  const [operationError, setOperationError] = useState<string | null>(null);
+
+  const formSectionRef = useRef<HTMLDivElement | null>(null);
 
   useEffect(() => {
     const controller = new AbortController();
@@ -25,8 +32,15 @@ export function WatchlistPage() {
     return () => controller.abort();
   }, [loadMovies]);
 
+  function handleStartEdit(target: Movie) {
+    setOperationError(null);
+    setEditingMovie(target);
+    formSectionRef.current?.scrollIntoView({ behavior: 'smooth', block: 'start' });
+  }
+
   async function handleSave(data: MovieFormData) {
     setIsSaving(true);
+    setOperationError(null);
     try {
       if (editingMovie) {
         await updateMovie(editingMovie.id, data);
@@ -34,14 +48,43 @@ export function WatchlistPage() {
       } else {
         await addMovie(data);
       }
+    } catch (err: unknown) {
+      setOperationError(err instanceof Error ? err.message : 'Failed to save movie.');
     } finally {
       setIsSaving(false);
     }
   }
 
+  async function handleConfirmDelete() {
+    if (!pendingDeleteMovie) {
+      return;
+    }
+
+    setIsDeleting(true);
+    setOperationError(null);
+    try {
+      await deleteMovie(pendingDeleteMovie.id);
+      if (editingMovie?.id === pendingDeleteMovie.id) {
+        setEditingMovie(null);
+      }
+      setPendingDeleteMovie(null);
+    } catch (err: unknown) {
+      setOperationError(err instanceof Error ? err.message : 'Failed to delete movie.');
+    } finally {
+      setIsDeleting(false);
+    }
+  }
+
   return (
     <section aria-labelledby="watchlist-heading">
-      <h1 id="watchlist-heading">Manage Watchlist</h1>
+      <div className="watchlist-header">
+        <div>
+          <h1 id="watchlist-heading">Manage Watchlist</h1>
+          <p className="watchlist-count">
+            {movies.length} {movies.length === 1 ? 'movie' : 'movies'} in session
+          </p>
+        </div>
+      </div>
 
       <p role="note" className="security-notice">
         Changes are stored in client-side memory only and will reset when you refresh the page.
@@ -56,12 +99,25 @@ export function WatchlistPage() {
         </div>
       )}
 
-      <MovieForm
-        initialMovie={editingMovie}
-        isSubmitting={isSaving}
-        onSubmit={handleSave}
-        onCancel={editingMovie ? () => setEditingMovie(null) : undefined}
-      />
+      {operationError && (
+        <ErrorAlert message={operationError} onRetry={() => setOperationError(null)} />
+      )}
+
+      <div ref={formSectionRef} className="form-anchor">
+        <MovieForm
+          initialMovie={editingMovie}
+          isSubmitting={isSaving}
+          onSubmit={handleSave}
+          onCancel={
+            editingMovie
+              ? () => {
+                  setEditingMovie(null);
+                  setOperationError(null);
+                }
+              : undefined
+          }
+        />
+      </div>
 
       {loadStatus === 'loading' && (
         <div className="state-box" role="status">
@@ -89,11 +145,34 @@ export function WatchlistPage() {
             <MovieCard
               key={movie.id}
               movie={movie}
-              onEdit={(target) => setEditingMovie(target)}
+              onEdit={handleStartEdit}
+              onDelete={(target) => {
+                setOperationError(null);
+                setPendingDeleteMovie(target);
+              }}
             />
           ))}
         </div>
       )}
+
+      <ConfirmDialog
+        isOpen={pendingDeleteMovie !== null}
+        title="Delete movie?"
+        message={
+          pendingDeleteMovie
+            ? `Remove "${pendingDeleteMovie.title}" (${pendingDeleteMovie.releaseYear}) from your session watchlist? This cannot be undone.`
+            : ''
+        }
+        confirmLabel="Delete"
+        cancelLabel="Cancel"
+        isBusy={isDeleting}
+        onConfirm={() => void handleConfirmDelete()}
+        onCancel={() => {
+          if (!isDeleting) {
+            setPendingDeleteMovie(null);
+          }
+        }}
+      />
     </section>
   );
 }
