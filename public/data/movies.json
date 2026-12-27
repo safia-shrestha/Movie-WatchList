@@ -6,7 +6,7 @@
     "releaseYear": 2010,
     "rating": 8.8,
     "status": "Watched",
-    "posterUrl": "https://placehold.co/300x450?text=Inception",
+    "posterUrl": "posters/inception.jpg",
     "notes": "Layered heist thriller; great score."
   },
   {
@@ -16,7 +16,7 @@
     "releaseYear": 2001,
     "rating": 8.6,
     "status": "Watched",
-    "posterUrl": "https://placehold.co/300x450?text=Spirited+Away",
+    "posterUrl": "posters/spirited-away.jpg",
     "notes": "Classic comfort rewatch."
   },
   {
@@ -26,7 +26,7 @@
     "releaseYear": 2019,
     "rating": 8.5,
     "status": "Watched",
-    "posterUrl": "https://placehold.co/300x450?text=Parasite",
+    "posterUrl": "posters/parasite.jpg",
     "notes": "Sharp pacing and cinematography."
   },
   {

@@ -554,3 +554,24 @@ svg {
 .movie-details-notes {
   overflow-wrap: anywhere;
 }
+
+.watchlist-stats {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.5rem;
+  margin-top: 0.65rem;
+}
+
+.stat-pill {
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: 999px;
+  padding: 0.3rem 0.75rem;
+  font-size: 0.85rem;
+  color: var(--text-muted);
+}
+
+.movie-form textarea {
+  min-height: 68px;
+  resize: vertical;
+}

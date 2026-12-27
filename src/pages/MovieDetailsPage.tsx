@@ -4,7 +4,7 @@ import { EmptyState } from '../components/EmptyState';
 import { ErrorAlert } from '../components/ErrorAlert';
 import { StatusBadge } from '../components/StatusBadge';
 import { useWatchlistStore } from '../store/useWatchlistStore';
-import { getPosterSrc } from '../utils/poster';
+import { getPosterFallbackSrc, getPosterSrc } from '../utils/poster';
 
 export function MovieDetailsPage() {
   const { id } = useParams<{ id: string }>();
@@ -13,11 +13,10 @@ export function MovieDetailsPage() {
   const errorMessage = useWatchlistStore((state) => state.errorMessage);
   const loadMovies = useWatchlistStore((state) => state.loadMovies);
 
-  const fallbackSrc = `${import.meta.env.BASE_URL}posters/placeholder.svg`;
   const movie = movies.find((m) => m.id === id);
 
   const [imgSrc, setImgSrc] = useState(() =>
-    movie ? getPosterSrc(movie.posterUrl) : fallbackSrc,
+    movie ? getPosterSrc(movie.posterUrl) : getPosterFallbackSrc(),
   );
 
   useEffect(() => {
@@ -27,8 +26,8 @@ export function MovieDetailsPage() {
   }, [loadMovies]);
 
   useEffect(() => {
-    setImgSrc(movie ? getPosterSrc(movie.posterUrl) : fallbackSrc);
-  }, [movie, fallbackSrc]);
+    setImgSrc(movie ? getPosterSrc(movie.posterUrl) : getPosterFallbackSrc());
+  }, [movie]);
 
   if (loadStatus === 'loading' || loadStatus === 'idle') {
     return (
@@ -72,7 +71,7 @@ export function MovieDetailsPage() {
           src={imgSrc}
           alt={`${movie.title} poster`}
           className="movie-details-poster"
-          onError={() => setImgSrc(fallbackSrc)}
+          onError={() => setImgSrc(getPosterFallbackSrc())}
         />
 
         <div className="movie-details-body">

@@ -26,6 +26,12 @@ export function WatchlistPage() {
 
   const formSectionRef = useRef<HTMLDivElement | null>(null);
 
+  const counts = {
+    toWatch: movies.filter((m) => m.status === 'To Watch').length,
+    watching: movies.filter((m) => m.status === 'Watching').length,
+    watched: movies.filter((m) => m.status === 'Watched').length,
+  };
+
   useEffect(() => {
     const controller = new AbortController();
     void loadMovies(false, controller.signal);
@@ -83,6 +89,11 @@ export function WatchlistPage() {
           <p className="watchlist-count">
             {movies.length} {movies.length === 1 ? 'movie' : 'movies'} in session
           </p>
+          <div className="watchlist-stats" aria-label="Watchlist status summary">
+            <span className="stat-pill">To Watch: {counts.toWatch}</span>
+            <span className="stat-pill">Watching: {counts.watching}</span>
+            <span className="stat-pill">Watched: {counts.watched}</span>
+          </div>
         </div>
       </div>
 

@@ -1,7 +1,7 @@
 import { useEffect, useState } from 'react';
 import { Link } from 'react-router-dom';
 import type { Movie } from '../types/movie';
-import { getPosterSrc } from '../utils/poster';
+import { getPosterFallbackSrc, getPosterSrc } from '../utils/poster';
 import { StatusBadge } from './StatusBadge';
 
 interface MovieCardProps {
@@ -11,7 +11,7 @@ interface MovieCardProps {
 }
 
 export function MovieCard({ movie, onEdit, onDelete }: MovieCardProps) {
-  const fallbackSrc = `${import.meta.env.BASE_URL}posters/placeholder.svg`;
+  const fallbackSrc = getPosterFallbackSrc();
   const [imgSrc, setImgSrc] = useState(() => getPosterSrc(movie.posterUrl));
 
   useEffect(() => {
